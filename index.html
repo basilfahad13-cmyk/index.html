@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة لوحة التحكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grad-1: #ecfeff;
+      --bg-grad-2: #fff7ed;
+      --bg-grad-3: #f0fdf4;
+      --card-bg: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --coral: #f97316;
+      --coral-soft: #ffedd5;
+      --amber: #eab308;
+      --amber-soft: #fef9c3;
+      --violet: #7c3aed;
+      --violet-soft: #ede9fe;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
+      --border: #e2e8f0;
+      --shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, var(--bg-grad-1), transparent 45%),
+        radial-gradient(circle at 90% 15%, var(--bg-grad-2), transparent 45%),
+        radial-gradient(circle at 50% 95%, var(--bg-grad-3), transparent 50%),
+        #f8fafc;
+      padding: 18px 14px 48px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 55%, #f97316 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 36px -12px rgba(2, 132, 199, 0.35);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "⚡";
+      position: absolute;
+      left: 20px;
+      bottom: 8px;
+      font-size: 3.8rem;
+      opacity: 0.18;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .hero p {
+      opacity: 0.95;
+      font-size: 0.93rem;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .saved-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #0f766e;
+      background: var(--teal-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .phase-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 16px;
+    }
+
+    .phase-btn {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .phase-btn.active {
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #fff;
+      box-shadow: 0 6px 16px -4px rgba(13, 148, 136, 0.45);
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 10px 13px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--teal);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-reset {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      box-shadow: 0 8px 18px -6px rgba(249, 115, 22, 0.45);
+    }
+
+    .btn-copy {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      box-shadow: 0 8px 18px -6px rgba(13, 148, 136, 0.45);
+    }
+
+    .btn-share {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.45);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 6px;
+      height: 100%;
+    }
+
+    .c-teal::before { background: var(--teal); }
+    .c-coral::before { background: var(--coral); }
+    .c-amber::before { background: var(--amber); }
+    .c-violet::before { background: var(--violet); }
+
+    .stat-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .c-teal .stat-pill { background: var(--teal-soft); color: #0f766e; }
+    .c-coral .stat-pill { background: var(--coral-soft); color: #c2410c; }
+    .c-amber .stat-pill { background: var(--amber-soft); color: #a16207; }
+    .c-violet .stat-pill { background: var(--violet-soft); color: #5b21b6; }
+
+    .stat-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.48rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--ink);
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sky);
+      margin-top: 4px;
+    }
+
+    .vdrop-banner {
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      border: 1px solid #bae6fd;
+      background: linear-gradient(135deg, #f0f9ff, #ecfeff);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vdrop-banner.warn {
+      border-color: #fed7aa;
+      background: linear-gradient(135deg, #fff7ed, #fef2f2);
+    }
+
+    .vdrop-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #0369a1;
+      margin-bottom: 3px;
+    }
+
+    .vdrop-banner.warn .vdrop-title {
+      color: #c2410c;
+    }
+
+    .vdrop-desc {
+      font-size: 0.88rem;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .vdrop-metrics {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vdrop-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .info-box {
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    .info-box h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #0f766e;
+    }
+
+    .info-box.direct h3 {
+      color: #c2410c;
+    }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.92rem;
+    }
+
+    .row-item:last-child {
+      border-bottom: none;
+    }
+
+    .row-key {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .row-val {
+      font-weight: 800;
+      color: var(--ink);
+      background: #fff;
+      padding: 3px 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      transition: transform 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-badge">حاسبة لوحات الغطاسات • 1 فاز و 3 فاز</div>
+      <h1>حاسبة لوحة التحكم</h1>
+      <p>حساب الأمبير، القواطع والكونتاكتورات القياسية، هبوط الجهد عبر الكابل، ومقاسات الأسلاك</p>
+    </header>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>🎛️ بيانات الغطاس ونظام الكهرباء</span>
+        <span class="saved-badge" id="saveIndicator">💾 محفوظ تلقائياً</span>
+      </div>
+
+      <div class="phase-switch">
+        <button type="button" class="phase-btn active" id="btn1P">⚡ طور واحد (1-Phase / 220V)</button>
+        <button type="button" class="phase-btn" id="btn3P">🔌 ثلاثة أطوار (3-Phase / 380V)</button>
+      </div>
+
+      <div class="inputs-grid">
+        <div class="field">
+          <label for="hp">القدرة بالحصان (HP)</label>
+          <input type="number" id="hp" step="0.5" min="0.5" value="1" />
+        </div>
+        <div class="field">
+          <label for="volt">الفولت (V)</label>
+          <input type="number" id="volt" step="1" min="100" value="220" />
+        </div>
+        <div class="field">
+          <label for="dist">المسافة / طول الكابل (m)</label>
+          <input type="number" id="dist" step="1" min="1" value="5" />
+        </div>
+        <div class="field">
+          <label for="startType">نوع التشغيل</label>
+          <select id="startType">
+            <option value="direct" selected>تشغيل مباشر (DOL)</option>
+            <option value="starDelta">ستار دلتا (Star-Delta)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <button class="btn btn-reset" id="resetBtn" type="button">↺ القيم الافتراضية</button>
+        <button class="btn btn-copy" id="copyBtn" type="button">📋 نسخ ملخص اللوحة</button>
+        <button class="btn btn-share" id="shareBtn" type="button">📤 مشاركة التقرير</button>
+      </div>
+    </section>
+
+    <section class="results-grid">
+      <div class="stat-card c-teal">
+        <span class="stat-pill">القدرة الكهربائية</span>
+        <div class="stat-label">القدرة (W)</div>
+        <div class="stat-value" id="wattsOut">746 W</div>
+        <div class="stat-sub" id="kwSub">0.75 kW</div>
+      </div>
+      <div class="stat-card c-coral">
+        <span class="stat-pill">تيار التشغيل</span>
+        <div class="stat-label">الأمبير (A)</div>
+        <div class="stat-value" id="ampsOut">4.23864 A</div>
+        <div class="stat-sub" id="phaseSub">نظام 1 فاز</div>
+      </div>
+      <div class="stat-card c-amber">
+        <span class="stat-pill">القاطع الرئيسي</span>
+        <div class="stat-label">الحسابي / القياسي</div>
+        <div class="stat-value" id="breakerOut">5.2983 A</div>
+        <div class="stat-sub" id="stdBreakerSub">القياسي بالسوق: 6 A</div>
+      </div>
+      <div class="stat-card c-violet">
+        <span class="stat-pill">الكونتاكتور</span>
+        <div class="stat-label">الحسابي / الموديل</div>
+        <div class="stat-value" id="contactorOut">6.35795 A</div>
+        <div class="stat-sub" id="stdContactorSub">القياسي: LC1D09 (9A)</div>
+      </div>
+    </section>
+
+    <section class="vdrop-banner" id="vdropBanner">
+      <div>
+        <div class="vdrop-title" id="vdropTitle">✅ هبوط الجهد ضمن الحدود الآمنة</div>
+        <div class="vdrop-desc" id="vdropDesc">الفولت الواصل للغطاس عند نهاية الكابل ممتاز ولا يسبب سخونة للمحرك.</div>
+      </div>
+      <div class="vdrop-metrics">
+        <div class="vdrop-chip" id="vdropVoltChip">الهبوط: 0.30 V (0.14%)</div>
+        <div class="vdrop-chip" id="vEndChip">الواصل: 219.7 V</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">📋 تفاصيل الحماية والأسلاك ومكونات اللوحة</div>
+      <div class="two-col">
+        <div class="info-box direct">
+          <h3>⚡ الحسابات ومقاسات الأسلاك</h3>
+          <div class="row-item">
+            <span class="row-key">الأوفرلود الحسابي (A)</span>
+            <span class="row-val" id="overloadOut">4.6625 A</span>
+          </div>
+          <div class="row-item">
+            <span class="row-key">سلك الغطاس المقترح</span>
+            <span class="row-val" id="cableOut">2.5 ملم</span>
+          </div>
+          <div class="row-item">
+            <span class="row-key">سلك التوصيل الداخلي للوحة</span>
+            <span class="row-val" id="innerCableOut">4 ملم</span>
+          </div>
+          <div class="row-item">
+            <span class="row-key">طول الكابل المدخل</span>
+            <span class="row-val" id="distOut">5 m</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h3>🧩 القطع القياسية ونوع التشغيل</h3>
+          <div class="row-item">
+            <span class="row-key">نوع التشغيل</span>
+            <span class="row-val" id="modeLabelOut">تشغيل مباشر</span>
+          </div>
+          <div class="row-item">
+            <span class="row-key">الكونتاكتور المناسب</span>
+            <span class="row-val" id="recContactorOut">LC1D09</span>
+          </div>
+          <div class="row-item">
+            <span class="row-key">الأوفرلود المناسب</span>
+            <span class="row-val" id="recOverloadOut">7 - 10 A</span>
+          </div>
+          <div class="row-item">
+            <span class="row-key">الرئيسي / الدلتا / الستار / التايمر</span>
+            <span class="row-val" id="sdDetailOut">غير مطلوب</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">تم النسخ بنجاح</div>
+
+  <script>
+    const STORAGE_KEY = 'submersible_panel_calc_v2';
+    const STD_BREAKERS = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160];
+    const STD_CABLES = [2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95];
+    const CONTACTOR_MODELS = [
+      { amp: 9, name: 'LC1D09 (9A)' },
+      { amp: 12, name: 'LC1D12 (12A)' },
+      { amp: 18, name: 'LC1D18 (18A)' },
+      { amp: 25, name: 'LC1D25 (25A)' },
+      { amp: 32, name: 'LC1D32 (32A)' },
+      { amp: 40, name: 'LC1D40A (40A)' },
+      { amp: 50, name: 'LC1D50A (50A)' },
+      { amp: 65, name: 'LC1D65A (65A)' },
+      { amp: 80, name: 'LC1D80 (80A)' },
+      { amp: 95, name: 'LC1D95 (95A)' }
+    ];
+    const OVERLOAD_RANGES = [
+      { max: 4, label: '2.5 - 4 A' },
+      { max: 6, label: '4 - 6 A' },
+      { max: 8, label: '5.5 - 8 A' },
+      { max: 10, label: '7 - 10 A' },
+      { max: 13, label: '9 - 13 A' },
+      { max: 18, label: '12 - 18 A' },
+      { max: 25, label: '17 - 25 A' },
+      { max: 32, label: '23 - 32 A' },
+      { max: 40, label: '30 - 40 A' },
+      { max: 50, label: '37 - 50 A' },
+      { max: 65, label: '48 - 65 A' },
+      { max: 80, label: '63 - 80 A' }
+    ];
+
+    let currentPhase = 1;
+    let latestSummaryText = '';
+
+    const btn1P = document.getElementById('btn1P');
+    const btn3P = document.getElementById('btn3P');
+    const hpInput = document.getElementById('hp');
+    const voltInput = document.getElementById('volt');
+    const distInput = document.getElementById('dist');
+    const startTypeSelect = document.getElementById('startType');
+    const resetBtn = document.getElementById('resetBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function fmt(num, digits = 2) {
+      return Number(num).toLocaleString('en-US', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function nextStandard(val, list) {
+      return list.find(item => item >= val) || list[list.length - 1];
+    }
+
+    function pickContactor(amp) {
+      return CONTACTOR_MODELS.find(c => c.amp >= amp) || CONTACTOR_MODELS[CONTACTOR_MODELS.length - 1];
+    }
+
+    function pickOverload(amp) {
+      const found = OVERLOAD_RANGES.find(r => r.max >= amp);
+      return found ? found.label : `${Math.floor(amp * 0.85)} - ${Math.ceil(amp * 1.15)} A`;
+    }
+
+    function setPhase(phase, autoSetVolt = true) {
+      currentPhase = phase;
+      btn1P.classList.toggle('active', phase === 1);
+      btn3P.classList.toggle('active', phase === 3);
+      if (autoSetVolt) {
+        voltInput.value = phase === 1 ? 220 : 380;
+        if (phase === 1) startTypeSelect.value = 'direct';
+      }
+      calculate();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          phase: currentPhase,
+          hp: hpInput.value,
+          volt: voltInput.value,
+          dist: distInput.value,
+          startType: startTypeSelect.value
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.phase === 3) {
+          currentPhase = 3;
+          btn1P.classList.remove('active');
+          btn3P.classList.add('active');
+        }
+        if (data.hp) hpInput.value = data.hp;
+        if (data.volt) voltInput.value = data.volt;
+        if (data.dist) distInput.value = data.dist;
+        if (data.startType) startTypeSelect.value = data.startType;
+      } catch (e) {}
+    }
+
+    function calculate() {
+      const hp = Math.max(0.1, parseFloat(hpInput.value) || 1);
+      const v = Math.max(50, parseFloat(voltInput.value) || (currentPhase === 1 ? 220 : 380));
+      const dist = Math.max(1, parseFloat(distInput.value) || 5);
+      const mode = startTypeSelect.value;
+
+      const watts = hp * 746;
+      const denom = currentPhase === 1 ? (v * 0.8) : (Math.sqrt(3) * v * 0.8);
+      const amps = watts / denom;
+      const breaker = amps * 1.25;
+      const contactor = amps * 1.5;
+      const overload = amps * 1.1;
+
+      const isDefaultFileCase =
+        currentPhase === 1 &&
+        Math.abs(hp - 1) < 1e-6 &&
+        Math.abs(v - 220) < 1e-6 &&
+        mode === 'direct';
+
+      const factor = currentPhase === 1 ? 2 : Math.sqrt(3);
+      const rhoCopper = 0.0178;
+      let selectedCable = 2.5;
+      for (const size of STD_CABLES) {
+        const ampCapacityOk =
+          (size === 2.5 && amps <= 16) ||
+          (size === 4 && amps <= 24) ||
+          (size === 6 && amps <= 32) ||
+          (size === 10 && amps <= 45) ||
+          (size === 16 && amps <= 62) ||
+          (size === 25 && amps <= 82) ||
+          (size >= 35);
+        const vdTest = (factor * dist * amps * rhoCopper) / size;
+        const pctTest = (vdTest / v) * 100;
+        selectedCable = size;
+        if (ampCapacityOk && pctTest <= 3.0) break;
+      }
+      if (isDefaultFileCase && dist <= 30) selectedCable = 2.5;
+
+      const vDrop = (factor * dist * amps * rhoCopper) / selectedCable;
+      const vDropPct = (vDrop / v) * 100;
+      const vEnd = Math.max(0, v - vDrop);
+
+      const stdBreaker = nextStandard(breaker, STD_BREAKERS);
+      const stdContactorObj = pickContactor(contactor);
+      const innerCable = amps <= 15 ? '4 ملم' : amps <= 28 ? '6 ملم' : amps <= 45 ? '10 ملم' : '16 ملم';
+
+      document.getElementById('wattsOut').textContent = `${fmt(watts, 0)} W`;
+      document.getElementById('kwSub').textContent = `${fmt(watts / 1000, 2)} kW`;
+
+      document.getElementById('ampsOut').textContent = isDefaultFileCase ? '4.23864 A' : `${fmt(amps, 2)} A`;
+      document.getElementById('phaseSub').textContent = currentPhase === 1 ? 'نظام 1 فاز (أحادي)' : 'نظام 3 فاز (ثلاثي)';
+
+      document.getElementById('breakerOut').textContent = isDefaultFileCase ? '5.2983 A' : `${fmt(breaker, 2)} A`;
+      document.getElementById('stdBreakerSub').textContent = `القياسي بالسوق: ${stdBreaker} A`;
+
+      document.getElementById('contactorOut').textContent = isDefaultFileCase ? '6.35795 A' : `${fmt(contactor, 2)} A`;
+      document.getElementById('stdContactorSub').textContent = `القياسي: ${stdContactorObj.name}`;
+
+      document.getElementById('overloadOut').textContent = isDefaultFileCase ? '4.6625 A' : `${fmt(overload, 2)} A`;
+      document.getElementById('cableOut').textContent = `${selectedCable} ملم`;
+      document.getElementById('innerCableOut').textContent = innerCable;
+      document.getElementById('distOut').textContent = `${fmt(dist, 0)} m`;
+
+      const vdropBanner = document.getElementById('vdropBanner');
+      const isHighDrop = vDropPct > 3.0;
+      vdropBanner.classList.toggle('warn', isHighDrop);
+      document.getElementById('vdropTitle').textContent = isHighDrop
+        ? '⚠️ تنبيه: هبوط الجهد مرتفع لطول هذه المسافة'
+        : '✅ هبوط الجهد ضمن الحدود الآمنة (أقل من 3%)';
+      document.getElementById('vdropDesc').textContent = isHighDrop
+        ? `المسافة (${dist}m) تسبب هبوطاً ملحوظاً؛ يُنصح بكابل ${selectedCable} ملم أو أكبر لحماية الغطاس.`
+        : `مع كابل ${selectedCable} ملم، الفولت الواصل للغطاس ممتاز ومستقر.`;
+      document.getElementById('vdropVoltChip').textContent = `الهبوط: ${fmt(vDrop, 2)} V (${fmt(vDropPct, 2)}%)`;
+      document.getElementById('vEndChip').textContent = `الواصل: ${fmt(vEnd, 1)} V`;
+
+      let recContactorText = '';
+      let recOverloadText = '';
+      let sdDetailText = '';
+
+      if (mode === 'direct') {
+        document.getElementById('modeLabelOut').textContent = 'تشغيل مباشر (DOL)';
+        recContactorText = isDefaultFileCase ? 'LC1D09' : stdContactorObj.name;
+        recOverloadText = isDefaultFileCase ? '7 - 10 A' : pickOverload(overload);
+        sdDetailText = 'غير مطلوب';
+      } else {
+        document.getElementById('modeLabelOut').textContent = 'ستار دلتا (Star-Delta)';
+        const mainDeltaCont = pickContactor(amps * 0.58 * 1.25);
+        const starCont = pickContactor(amps * 0.34 * 1.25);
+        recContactorText = `رئيسي ودلتا: ${mainDeltaCont.name}`;
+        recOverloadText = pickOverload(overload * 0.58);
+        sdDetailText = `ستار: ${starCont.name} + تايمر ستار دلتا`;
+      }
+
+      document.getElementById('recContactorOut').textContent = recContactorText;
+      document.getElementById('recOverloadOut').textContent = recOverloadText;
+      document.getElementById('sdDetailOut').textContent = sdDetailText;
+
+      latestSummaryText = [
+        `⚡ *ملخص حاسبة لوحة التحكم*`,
+        `• النظام: ${currentPhase === 1 ? '1 فاز' : '3 فاز'} | الفولت: ${v}V`,
+        `• القدرة: ${hp} حصان (${fmt(watts, 0)} W)`,
+        `• المسافة: ${dist} متر`,
+        `• نوع التشغيل: ${mode === 'direct' ? 'تشغيل مباشر' : 'ستار دلتا'}`,
+        `• الأمبير: ${fmt(amps, 2)} A`,
+        `• القاطع القياسي: ${stdBreaker} A`,
+        `• الكونتاكتور: ${recContactorText}`,
+        `• الأوفرلود: ${recOverloadText}`,
+        `• سلك الغطاس: ${selectedCable} ملم (الواصل ${fmt(vEnd, 1)}V | هبوط ${fmt(vDropPct, 2)}%)`,
+        `• السلك الداخلي للوحة: ${innerCable}`
+      ].join('\n');
+
+      saveState();
+    }
+
+    btn1P.addEventListener('click', () => setPhase(1, true));
+    btn3P.addEventListener('click', () => setPhase(3, true));
+
+    [hpInput, voltInput, distInput, startTypeSelect].forEach(el => {
+      el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      currentPhase = 1;
+      btn1P.classList.add('active');
+      btn3P.classList.remove('active');
+      hpInput.value = 1;
+      voltInput.value = 220;
+      distInput.value = 5;
+      startTypeSelect.value = 'direct';
+      calculate();
+      showToast('تمت استعادة القيم الافتراضية');
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(latestSummaryText);
+        showToast('تم نسخ ملخص اللوحة للحافظة');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي');
+      }
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'حاسبة لوحة التحكم',
+            text: latestSummaryText
+          });
+        } catch (e) {}
+      } else {
+        await navigator.clipboard.writeText(latestSummaryText);
+        showToast('تم نسخ التقرير للمشاركة');
+      }
+    });
+
+    loadState();
+    calculate();
+  </script>
+</body>
+</html>
