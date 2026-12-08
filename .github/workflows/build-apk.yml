@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v5
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: "21"
 
       - name: Prepare web directory and Capacitor project
         run: |
@@ -30,25 +30,21 @@ jobs:
           cp index.html www/index.html
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "ControlPanelCalc" "com.basilfahad.controlpanelcalc" --web-dir=www
-          npx cap add android
-          python3 - << 'EOF'
-          import re
-          path = "android/app/src/main/res/values/strings.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              content = f.read()
-          content = re.sub(r'(<string name="app_name">).*?(</string>)', r'\g<1>حاسبة لوحة التحكم\g<2>', content)
-          content = re.sub(r'(<string name="title_activity_main">).*?(</string>)', r'\g<1>حاسبة لوحة التحكم\g<2>', content)
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(content)
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.basilfahad.controlpanelcalc",
+            "appName": "حاسبة لوحة التحكم",
+            "webDir": "www"
+          }
           EOF
+          npx cap add android
           npx cap sync android
 
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
